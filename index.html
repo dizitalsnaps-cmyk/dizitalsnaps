@@ -136,7 +136,7 @@ function render(){
   shown.forEach((item,i)=>{
     const b=document.createElement("button");
     b.className="tile";
-    b.innerHTML=`<img loading="lazy" src="${item.src.replace(/"/g,"%22")}" alt="${item.title}"><span>${item.title}</span>`;
+    b.innerHTML=`<img loading="lazy" src="${item.src.replace(/"/g,"%22")}" alt="${item.title}">`;
     b.onclick=()=>{open(i);$("box").showModal()};
     $("grid").append(b);
   });
