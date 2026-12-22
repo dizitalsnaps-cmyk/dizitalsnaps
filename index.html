@@ -111,7 +111,7 @@ const DATA={
 };
 const ABOUT={"Candid":"Wedding moments, portraits, emotions and family celebrations","Traditional":"Rituals, bride and groom portraits, family groups and ceremonies","Outdoor":"Pre-wedding, post-wedding, couple and creative shoots"};
 const $=id=>document.getElementById(id);
-let tab="Photography",cat="All",shown=[],at=0;
+let tab="Photography",cat="Candid",shown=[],at=0;
 
 function placeholder(text,album){
   const w=album?900:800,h=album?600:1000;
@@ -123,11 +123,13 @@ function chip(parent,label,fn,on){
   if(on!==undefined)b.setAttribute("aria-pressed",on);
   $(parent).append(b);
 }
+const done=new Set();
 function render(){
+  if(!done.has(cat)){done.add(cat);queueMicrotask(()=>load(DATA[tab][cat],AUTO[cat]))}
   ["tabs","filters","grid"].forEach(i=>$(i).innerHTML="");
   const album=tab==="Album Designing";
-  Object.keys(DATA).forEach(t=>chip("tabs",t,()=>{tab=t;cat="All";render()},t===tab));
-  ["All",...Object.keys(DATA[tab])].forEach(c=>chip("filters",c,()=>{cat=c;render()},c===cat));
+  Object.keys(DATA).forEach(t=>chip("tabs",t,()=>{tab=t;cat=Object.keys(DATA[t])[0];render()},t===tab));
+  Object.keys(DATA[tab]).forEach(c=>chip("filters",c,()=>{cat=c;render()},c===cat));
   shown=Object.entries(DATA[tab]).filter(([c])=>cat==="All"||c===cat).flatMap(([c,list])=>
     (list.length?list:[placeholder(c,album)]).map(src=>({src,title:c+(album?" album":" photography"),note:ABOUT[c]||""})));
   $("grid").className="grid"+(album?" albums":"");
@@ -165,7 +167,6 @@ async function load(list,name){
     list.push(found);render();
   }
 }
-Object.values(DATA).forEach(g=>Object.entries(g).forEach(([c,list])=>load(list,AUTO[c])));
 render();
 </script>
 </body>
